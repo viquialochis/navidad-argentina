@@ -342,7 +342,8 @@ function drawHead(ctx, m, hx, hy, R){
       ctx.fillRect(hx-R*0.12,hy-R*0.76,R*0.24,R*0.05);
     }
   }
-  drawHeadwear(ctx, m, hx, hy, R);
+  // with a real face, lift the cap so it doesn't cover the eyes
+  drawHeadwear(ctx, m, hx, (m._face && m.hat==="cap") ? hy-R*0.42 : hy, R);
 }
 
 // x,y = feet (centre bottom). phase animates legs. s = scale (1 ≈ 100px tall)
