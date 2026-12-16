@@ -21,7 +21,7 @@
   .unit{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 8px;min-width:clamp(70px,18vw,120px)}
   .unit b{display:block;font-family:'IBM Plex Mono',monospace;font-size:clamp(32px,8vw,56px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
   .unit span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--sky)}
-  .ticket-tease{display:inline-flex;align-items:center;gap:10px;margin:14px 0 28px;padding:10px 16px;border:2px dashed var(--sky);border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;color:#e6f0fa}
+  .ticket-tease{display:inline-flex;align-items:center;gap:10px;margin:14px 0 28px;padding:10px 16px;border:2px dashed var(--sky);border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;color:#e6f0fa;max-width:100%;text-align:center;line-height:1.5}
   .panel{background:rgba(255,253,248,.97);color:#141414;border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
   .panel h2{font-family:'DM Serif Display',serif;font-weight:400;color:var(--navy);margin:0 0 4px;font-size:28px}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -73,7 +73,7 @@
       <div class="unit"><b id="m">00</b><span>MIN</span></div>
       <div class="unit"><b id="s">00</b><span>SEC</span></div>
     </div>
-    <div class="ticket-tease">🎁 A SURPRISE IS WAITING FOR CHRIS, MELISSA, TILLY, LIVI &amp; NICK · OPENS 25 DEC</div>
+    <div class="ticket-tease">🎁 A LIL PRESENT FOR LETTING ME BE PART OF THE FAMILY… DON’T EXPECT MUCH FROM A BACKPACKER 🎒 · OPENS 25 DEC</div>
   </header>
 
   <div class="panel">
@@ -174,15 +174,15 @@
    extras    : glasses, glassesOnHead, necklace, freckles, bigSmile, wide
    ===================================================================== */
 const FAMILY = [
-  { name: "Chris", faceBox: [0.48,0.46,0.29,0.38], photo: "photos/chris.png",   skin: "#EEC1A2", hair: "#E4E2DC", hairStyle: "receding", hat: "santa",
+  { name: "Chris", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/chris.png",   skin: "#EEC1A2", hair: "#E4E2DC", hairStyle: "receding", hat: "santa",
     top: "polo", shirt: "#3A4A63", wide: true },
-  { name: "Melissa", faceBox: [0.46,0.56,0.29,0.36], photo: "photos/melissa.png",   skin: "#F0C7A8", hair: "#9C958E", hairStyle: "bob", hat: "antlers",
+  { name: "Melissa", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/melissa.png",   skin: "#F0C7A8", hair: "#9C958E", hairStyle: "bob", hat: "antlers",
     top: "tee", shirt: "#F28DB0", glassesOnHead: true },
-  { name: "Tilly", faceBox: [0.50,0.58,0.30,0.39], photo: "photos/tilly.png", skin: "#E9B993", hair: "#3A2418", hairStyle: "ponytail", hat: "elf",
+  { name: "Tilly", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/tilly.png", skin: "#E9B993", hair: "#3A2418", hairStyle: "ponytail", hat: "elf",
     top: "tank", shirt: "#FAFAF7", necklace: true, bigSmile: true },
-  { name: "Livi", faceBox: [0.58,0.55,0.30,0.38], photo: "photos/livi.png", skin: "#F3CDB2", hair: "#5A3726", hairStyle: "ponytail", hat: "santa",
+  { name: "Livi", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/livi.png", skin: "#F3CDB2", hair: "#5A3726", hairStyle: "ponytail", hat: "santa",
     top: "zip", shirt: "#C9CCD1", freckles: true, bigSmile: true },
-  { name: "Nick", faceBox: [0.51,0.56,0.36,0.44], photo: "photos/nick.png",  skin: "#EBBC9C", hair: "#3B2618", hairStyle: "short", hat: "cap", capColor: "#6E7A4E",
+  { name: "Nick", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/nick.png",  skin: "#EBBC9C", hair: "#3B2618", hairStyle: "short", hat: "cap", capColor: "#6E7A4E",
     top: "tee", shirt: "#2F5A3A", bigSmile: true, wide: true },
 ];
 
