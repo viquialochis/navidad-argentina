@@ -160,6 +160,7 @@
     </div>
   </div>
   </div></div>
+  <p id="turnHint" style="display:none;color:#cfe0f3;font-size:14px;margin:6px 0 0">📱↻ Turn your phone sideways to read it</p>
 </section>
 
 <footer>Made with love for the IT girl 🎄</footer>
@@ -422,13 +423,15 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   pick.style.display = activeGame==="mem" ? "none" : "flex";
 });
 
+const MOBILE = Math.min(innerWidth, screen.width||innerWidth) < 640;
 const best = k => { try { return +(localStorage.getItem("best_"+k)||0); } catch(e){ return 0; } };
 const setBest = (k,v) => { try { if (v>best(k)) localStorage.setItem("best_"+k,v); } catch(e){} };
 
 /* =====================  GAME 1: GIFT RUN  ===================== */
 const run = (()=>{
   const c=document.getElementById("runC"), ctx=c.getContext("2d");
-  const W=800,H=300,G=250;
+  if (MOBILE){ c.width=440; c.height=330; }
+  const W=c.width,H=c.height,G=H-50;
   let st, holding=false;
   function reset(){ st={y:0,vy:0,obs:[],t:0,speed:6,score:0,next:60,over:false,started:false,clouds:[{x:100,y:50},{x:450,y:80},{x:700,y:40}]}; }
   reset();
@@ -488,7 +491,7 @@ const run = (()=>{
     // draw
     const sky=ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,"#9fd0f5"); sky.addColorStop(1,"#e8f5ff");
     ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-    ctx.fillStyle="#FDD835"; ctx.beginPath(); ctx.arc(720,55,26,0,7); ctx.fill(); // summer Aussie sun
+    ctx.fillStyle="#FDD835"; ctx.beginPath(); ctx.arc(W-80,70,26,0,7); ctx.fill(); // summer Aussie sun
     ctx.fillStyle="#fff"; s.clouds.forEach(cl=>{ctx.beginPath(); ctx.arc(cl.x,cl.y,18,0,7); ctx.arc(cl.x+20,cl.y-8,22,0,7); ctx.arc(cl.x+42,cl.y,18,0,7); ctx.fill();});
     ctx.fillStyle="#f3dcaa"; ctx.fillRect(0,G,W,H-G); // beach sand
     ctx.fillStyle="#2a8fd0"; ctx.fillRect(0,G+28,W,H-G-28); // sea
@@ -498,9 +501,9 @@ const run = (()=>{
     ctx.fillStyle="#0B2545"; ctx.font="600 18px 'IBM Plex Mono',monospace"; ctx.textAlign="right";
     ctx.fillText("HI "+String(best("run")).padStart(5,"0")+"   "+String(Math.floor(s.score)).padStart(5,"0"), W-16, 28);
     ctx.textAlign="center";
-    if(!s.started){ ctx.font="800 26px Inter,sans-serif"; ctx.fillText("Tap or press Space to start! 🎅", W/2, 130); }
+    if(!s.started){ ctx.font="800 26px Inter,sans-serif"; ctx.fillText(MOBILE?"Tap to start! 🎅":"Tap or press Space to start! 🎅", W/2, 130); }
     if(s.over){ ctx.font="800 30px Inter,sans-serif"; ctx.fillText("Oops! Ho-ho-hold on… 🎄", W/2, 120);
-      ctx.font="600 18px Inter,sans-serif"; ctx.fillText("Tap or press Space to play again", W/2, 155); }
+      ctx.font="600 18px Inter,sans-serif"; ctx.fillText(MOBILE?"Tap to play again":"Tap or press Space to play again", W/2, 155); }
   }
   return {step};
 })();
@@ -508,7 +511,8 @@ const run = (()=>{
 /* =====================  GAME 2: CATCH THE PRESENTS  ===================== */
 const cat = (()=>{
   const c=document.getElementById("catchC"), ctx=c.getContext("2d");
-  const W=800,H=450,FLOOR=430;
+  if (MOBILE){ c.width=440; c.height=560; }
+  const W=c.width,H=c.height,FLOOR=H-20;
   let st, keys={};
   function reset(){ st={x:W/2,items:[],score:0,lives:3,t:0,next:30,over:false,started:false,pops:[]}; }
   reset();
@@ -556,7 +560,7 @@ const cat = (()=>{
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
     ctx.fillStyle="rgba(255,255,255,.7)"; for(let i=0;i<40;i++){ ctx.fillRect((i*137)%W,(i*71)%(H-120),2,2); }
     // fairy lights
-    for(let i=0;i<20;i++){ const x=20+i*40, y=18+Math.sin(i)*6; ctx.fillStyle=["#ff5a5a","#ffd84a","#7cf08b","#6cc6ff"][(i+Math.floor(s.t/15))%4];
+    for(let i=0;i<W/40;i++){ const x=20+i*40, y=18+Math.sin(i)*6; ctx.fillStyle=["#ff5a5a","#ffd84a","#7cf08b","#6cc6ff"][(i+Math.floor(s.t/15))%4];
       ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill(); }
     ctx.fillStyle="#e9f3fb"; ctx.fillRect(0,FLOOR,W,H-FLOOR);
     s.items.forEach(drawItem);
@@ -571,9 +575,9 @@ const cat = (()=>{
     ctx.fillText("🎁 "+s.score+"   BEST "+best("catch"), 16, 56);
     ctx.textAlign="right"; ctx.fillText("❤️".repeat(Math.max(0,s.lives)), W-16, 56);
     ctx.textAlign="center";
-    if(!s.started){ ctx.font="800 28px Inter,sans-serif"; ctx.fillText("Tap or press ← → to start! 🎁", W/2, 200); }
-    if(s.over){ ctx.font="800 32px Inter,sans-serif"; ctx.fillText("Too much coal! 🪨 Score: "+s.score, W/2, 190);
-      ctx.font="600 18px Inter,sans-serif"; ctx.fillText("Tap or press ← → to play again", W/2, 225); }
+    if(!s.started){ ctx.font="800 28px Inter,sans-serif"; ctx.fillText(MOBILE?"Tap & drag to start! 🎁":"Tap or press ← → to start! 🎁", W/2, 200); }
+    if(s.over){ ctx.font="800 32px Inter,sans-serif"; ctx.fillText(MOBILE?"Too much coal! 🪨":"Too much coal! 🪨 Score: "+s.score, W/2, 190); if(MOBILE) ctx.fillText("Score: "+s.score, W/2, 160);
+      ctx.font="600 18px Inter,sans-serif"; ctx.fillText(MOBILE?"Tap to play again":"Tap or press ← → to play again", W/2, 225); }
   }
   return {step};
 })();
@@ -656,8 +660,17 @@ document.getElementById("envelope").onclick=()=>{
 function fitCard(){
   const box=document.getElementById("cardBox"), sc=document.getElementById("cardScale");
   const avail=Math.min(document.querySelector("main").clientWidth-8, 900);
-  const k=Math.min(1.1, avail/794);
-  sc.style.transform="scale("+k+")"; box.style.width=794*k+"px"; box.style.height=559*k+"px";
+  if (innerWidth < 600 && innerHeight > innerWidth){
+    // phone in portrait: turn the boarding pass sideways so it fills the screen
+    const k=Math.min(avail/559, (innerHeight-40)/794);
+    sc.style.transform="translateX("+(559*k)+"px) rotate(90deg) scale("+k+")";
+    box.style.width=559*k+"px"; box.style.height=794*k+"px";
+    document.getElementById("turnHint").style.display="block";
+  } else {
+    document.getElementById("turnHint").style.display="none";
+    const k=Math.min(1.1, avail/794);
+    sc.style.transform="scale("+k+")"; box.style.width=794*k+"px"; box.style.height=559*k+"px";
+  }
 }
 window.addEventListener("resize",()=>{ if(document.getElementById("cardBox").style.display!=="none") fitCard(); });
 
