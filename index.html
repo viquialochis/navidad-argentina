@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Countdown 🎄 Australia → Argentina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;600;800&display=swap">
+<style>
+  :root{--navy:#0B2545;--red:#A4161A;--sky:#74ACDF;--gold:#F6B40E;--cream:#FFFDF8}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Inter,sans-serif;color:#fff;background:radial-gradient(ellipse at top,#173a66 0%,#0B2545 55%,#06152a 100%);background-attachment:fixed;overflow-x:hidden}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:28px 16px 60px}
+  header{text-align:center}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.2em;color:var(--sky)}
+  h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:clamp(36px,7vw,64px);margin:8px 0 4px;line-height:1.05}
+  .sub{color:#cfe0f3;margin:0 0 22px}
+  .count{display:flex;justify-content:center;gap:clamp(8px,2vw,18px);margin:0 auto 10px}
+  .unit{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 8px;min-width:clamp(70px,18vw,120px)}
+  .unit b{display:block;font-family:'IBM Plex Mono',monospace;font-size:clamp(32px,8vw,56px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+  .unit span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--sky)}
+  .ticket-tease{display:inline-flex;align-items:center;gap:10px;margin:14px 0 28px;padding:10px 16px;border:2px dashed var(--sky);border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;color:#e6f0fa}
+  .panel{background:rgba(255,253,248,.97);color:#141414;border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .panel h2{font-family:'DM Serif Display',serif;font-weight:400;color:var(--navy);margin:0 0 4px;font-size:28px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+  .tab.on{background:var(--navy);color:#fff}
+  .pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px;font-size:13px;color:#555}
+  .who{border:2px solid transparent;background:#f1ece2;border-radius:12px;padding:4px 8px 4px 4px;display:flex;align-items:center;gap:4px;cursor:pointer;font:600 13px Inter,sans-serif;color:var(--navy)}
+  .who.on{border-color:var(--red);background:#fff}
+  .who canvas{width:34px;height:34px}
+  canvas.game{width:100%;display:block;border-radius:12px;background:#dfeefa;touch-action:none;user-select:none;-webkit-user-select:none}
+  .hint{font-size:13px;color:#555;margin:8px 0 0}
+  .game-wrap{display:none}.game-wrap.on{display:block}
+  .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:0 auto}
+  .card{aspect-ratio:1;perspective:600px;cursor:pointer}
+  .card .in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+  .card.flip .in{transform:rotateY(180deg)}
+  .card .f,.card .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+  .card .b{background:var(--red) repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,255,255,.12) 10px 20px);border:3px solid #fff;box-shadow:0 0 0 2px var(--red);font-size:28px}
+  .card .f{background:#fff;border:3px solid var(--sky);transform:rotateY(180deg);font-size:clamp(30px,8vw,52px)}
+  .card .f canvas{width:85%;height:85%}
+  .card.done .f{border-color:#2e9e5b;background:#eefaf2}
+  .memstat{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--navy);margin:10px 0 0}
+  .btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
+  /* Reveal */
+  #reveal{display:none;text-align:center}
+  #reveal h1{color:#fff}
+  #cardBox{margin:20px auto;position:relative}
+  #cardScale{transform-origin:top left;width:794px;height:559px;box-shadow:0 30px 60px rgba(0,0,0,.45);border-radius:6px;overflow:hidden}
+  .envelope{cursor:pointer;margin:30px auto;width:min(420px,90vw);aspect-ratio:1.5;background:var(--red);border-radius:12px;position:relative;box-shadow:0 20px 40px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:28px;animation:wiggle 2s infinite}
+  .envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49.5%,rgba(0,0,0,.18) 50%) top/100% 60% no-repeat,linear-gradient(205deg,transparent 49.5%,rgba(0,0,0,.12) 50%) top/100% 60% no-repeat;border-radius:12px}
+  .envelope span{position:relative;background:var(--gold);color:var(--navy);padding:10px 18px;border-radius:999px;font-size:18px;font-family:Inter,sans-serif;font-weight:800}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}5%{transform:rotate(-3deg)}10%{transform:rotate(3deg)}15%{transform:rotate(0)}}
+  footer{text-align:center;color:#9fb8d6;font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+
+<!-- ============ COUNTDOWN + GAMES ============ -->
+<section id="waiting">
+  <header>
+    <div class="kicker">✈ FLIGHT XMAS · SYD → ARG · BOARDING SOON</div>
+    <h1>Christmas is coming!</h1>
+    <p class="sub">Countdown to Christmas Day in Australia 🇦🇺 · ¡Ya casi es Navidad!</p>
+    <div class="count">
+      <div class="unit"><b id="d">00</b><span>DAYS</span></div>
+      <div class="unit"><b id="h">00</b><span>HOURS</span></div>
+      <div class="unit"><b id="m">00</b><span>MIN</span></div>
+      <div class="unit"><b id="s">00</b><span>SEC</span></div>
+    </div>
+    <div class="ticket-tease">🎁 A SURPRISE IS WAITING FOR THE WHOLE FAMILY · OPENS 25 DEC</div>
+  </header>
+
+  <div class="panel">
+    <h2>Games while you wait</h2>
+    <div class="tabs">
+      <button class="tab on" data-g="run">🏃 Gift Run</button>
+      <button class="tab" data-g="catch">🎁 Catch the Presents</button>
+      <button class="tab" data-g="mem">🧠 Family Memory</button>
+    </div>
+    <div class="pick" id="pick"><span>Play as:</span></div>
+
+    <div class="game-wrap on" id="g-run">
+      <canvas class="game" id="runC" width="800" height="300"></canvas>
+      <p class="hint">Tap the game or press <b>Space / ↑</b> to jump over the obstacles. Hold for a bigger jump!</p>
+    </div>
+    <div class="game-wrap" id="g-catch">
+      <canvas class="game" id="catchC" width="800" height="450"></canvas>
+      <p class="hint">Move with <b>← →</b> or drag your finger. Catch presents 🎁 and candy canes, avoid the coal!</p>
+    </div>
+    <div class="game-wrap" id="g-mem">
+      <div class="mem" id="memGrid"></div>
+      <p class="memstat"><span id="memStat">Find all the pairs!</span> &nbsp; <button class="btn" id="memReset">New game</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHRISTMAS REVEAL ============ -->
+<section id="reveal">
+  <div class="kicker">🎄 25 DECEMBER · AUSTRALIA</div>
+  <h1>It’s Christmas! 🎄</h1>
+  <div class="envelope" id="envelope"><span>Tap to open your gift ✉️</span></div>
+  <div id="cardBox" style="display:none"><div id="cardScale">
+  <!-- Boarding pass card -->
+  <div style="width:794px;height:559px;box-sizing:border-box;display:flex;background:#FFFDF8;font-family:Inter,sans-serif;color:#141414;overflow:hidden;text-align:left">
+    <div style="flex:1;box-sizing:border-box;padding:40px 44px;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect x="0.5" y="0.5" width="29" height="19" fill="#FFFFFF" stroke="#0B2545" stroke-width="1"></rect><rect x="1" y="1" width="28" height="6" fill="#74ACDF"></rect><rect x="1" y="13" width="28" height="6" fill="#74ACDF"></rect><circle cx="15" cy="10" r="2.2" fill="#F6B40E"></circle></svg>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:0.18em;color:#0B2545">OFFICIAL FREE PASS</span>
+        </div>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;color:#555555">Nº 0001 · 25 DEC</span>
+      </div>
+      <h1 style="margin:0;font-family:'DM Serif Display',serif;font-weight:400;font-size:60px;line-height:1;color:#A4161A">Merry Christmas!</h1>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;color:#555555">FROM</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#0B2545">AUSTRALIA</span>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;gap:8px;padding-top:14px">
+          <div style="flex:1;border-top:2px dashed #0B2545"></div>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B2545" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(45deg)"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg>
+          <div style="flex:1;border-top:2px dashed #0B2545"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;color:#555555">TO</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#0B2545">ARGENTINA</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;padding:16px 0;border-top:1px solid #D9D3C7;border-bottom:1px solid #D9D3C7">
+        <div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;color:#555555">VALID FOR</span><span style="font-size:16px;font-weight:600">The whole family</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;color:#555555">DESTINATION</span><span style="font-size:16px;font-weight:600">The best country in the world</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;color:#555555">USES</span><span style="font-size:16px;font-weight:600">Unlimited</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;color:#555555">EXPIRY DATE</span><span style="font-size:16px;font-weight:600">Never</span></div>
+      </div>
+      <p style="margin:0;font-size:14px;line-height:1.55;color:#2A2A2A">This pass entitles the bearers to come to Argentina whenever they like and discover the great town of <strong style="color:#0B2545">Colonia Bicha</strong>. Included: a guide (me), asado, mate, fernet and more.</p>
+      <p style="margin:0;font-family:'DM Serif Display',serif;font-style:italic;font-size:19px;color:#0B2545">No booking required. Just show up, la casa es suya.</p>
+    </div>
+    <div style="width:236px;box-sizing:border-box;padding:40px 28px;background:#74ACDF;border-left:2px dashed #0B2545;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;color:#0B2545">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:0.18em">BOARDING PASS</span>
+      <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#8A5A00" stroke-width="1.5" stroke-linecap="round"><line x1="32" y1="2" x2="32" y2="14"></line><line x1="32" y1="50" x2="32" y2="62"></line><line x1="2" y1="32" x2="14" y2="32"></line><line x1="50" y1="32" x2="62" y2="32"></line><line x1="10.8" y1="10.8" x2="19.3" y2="19.3"></line><line x1="44.7" y1="44.7" x2="53.2" y2="53.2"></line><line x1="10.8" y1="53.2" x2="19.3" y2="44.7"></line><line x1="44.7" y1="19.3" x2="53.2" y2="10.8"></line></g><circle cx="32" cy="32" r="14" fill="#F6B40E" stroke="#8A5A00" stroke-width="1.5"></circle></svg>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em">PASSENGERS</span><span style="font-size:15px;font-weight:600">The whole family</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em">GATE</span><span style="font-size:15px;font-weight:600">Anytime</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em">SEAT</span><span style="font-size:15px;font-weight:600">At the asado table</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em">CLASS</span><span style="font-size:15px;font-weight:600">Familia</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="background:#FFFFFF;padding:6px;display:flex">
+          <svg width="84" height="84" viewBox="0 0 33 33" role="img" aria-label="QR code: Jingle Bells by Frank Sinatra on Spotify" shape-rendering="crispEdges"><path stroke="#0b2545" d="M0 0.5h7m6 0h1m2 0h8m2 0h7m-33 1h1m5 0h1m2 0h3m1 0h4m1 0h1m5 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h3m4 0h6m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h3m1 0h3m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h4m1 0h1m1 0h4m1 0h1m3 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m5 0h2m5 0h3m-24 1h1m1 0h5m3 0h4m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h5m-31 1h1m1 0h1m1 0h1m4 0h2m5 0h1m1 0h2m1 0h4m1 0h2m1 0h3m-32 1h1m2 0h5m2 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h2m-32 1h2m2 0h2m4 0h3m1 0h2m2 0h1m2 0h1m1 0h1m4 0h3m-31 1h5m1 0h1m1 0h1m2 0h1m3 0h1m2 0h3m2 0h3m1 0h3m2 0h1m-33 1h1m2 0h1m3 0h1m1 0h1m1 0h1m2 0h6m1 0h2m7 0h3m-33 1h1m1 0h2m2 0h4m1 0h3m3 0h1m2 0h2m2 0h3m2 0h1m1 0h1m-32 1h1m4 0h1m1 0h1m1 0h1m2 0h2m2 0h1m3 0h2m1 0h1m1 0h2m1 0h3m-31 1h5m1 0h1m1 0h1m1 0h1m2 0h2m2 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m-32 1h3m1 0h1m2 0h3m5 0h6m1 0h1m2 0h2m1 0h3m-32 1h1m1 0h1m1 0h1m1 0h2m2 0h1m3 0h2m1 0h1m3 0h2m3 0h3m1 0h2m-31 1h5m2 0h2m1 0h3m3 0h5m3 0h6m-31 1h2m1 0h2m1 0h1m2 0h1m1 0h2m1 0h3m3 0h3m2 0h1m1 0h1m1 0h1m-30 1h2m1 0h3m2 0h1m3 0h2m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m2 0h1m2 0h1m-33 1h1m2 0h1m2 0h1m2 0h1m2 0h1m1 0h3m5 0h1m2 0h2m1 0h1m2 0h1m-32 1h1m9 0h1m1 0h1m2 0h1m3 0h5m1 0h7m-32 1h1m1 0h1m3 0h1m1 0h5m1 0h5m3 0h1m1 0h5m2 0h1m-24 1h1m5 0h1m1 0h1m1 0h5m1 0h1m3 0h1m1 0h3m-33 1h7m2 0h1m1 0h1m2 0h2m2 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h3m1 0h1m1 0h3m4 0h1m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2m2 0h2m2 0h1m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h3m2 0h3m1 0h2m2 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m3 0h2m1 0h4m1 0h2m-31 1h1m5 0h1m4 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h3m-31 1h7m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m2 0h3m1 0h2m3 0h1"></path></svg>
+        </div>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.1em;line-height:1.4">SCAN FOR<br>THE IN-FLIGHT<br>MUSIC</span>
+      </div>
+      <span style="font-family:'DM Serif Display',serif;font-size:28px;line-height:1.1">¡Feliz Navidad!</span>
+    </div>
+  </div>
+  </div></div>
+</section>
+
+<footer>Made with love from Argentina 🇦🇷 for our family in Australia 🇦🇺</footer>
+</main>
+
+<script>
+/* =====================================================================
+   ✏️  EDIT THE FAMILY HERE
+   name      : shown on the buttons
+   skin/hair : any CSS colour
+   hairStyle : "short" | "long" | "curly" | "bald" | "bun"
+   shirt     : jumper colour
+   beard     : true/false     glasses: true/false
+   photo     : optional, e.g. "photos/dad.png" (a face photo, square,
+               cropped to the face). If given, it replaces the drawn face.
+   ===================================================================== */
+const FAMILY = [
+  { name: "Dad",  skin: "#F1C9A5", hair: "#5A3A22", hairStyle: "short", shirt: "#A4161A", beard: true },
+  { name: "Mum",  skin: "#F6D3B5", hair: "#C68B3C", hairStyle: "long",  shirt: "#1E7A46", glasses: true },
+  { name: "Kid 1", skin: "#F6D3B5", hair: "#E2B866", hairStyle: "curly", shirt: "#74ACDF" },
+  { name: "Kid 2", skin: "#F1C9A5", hair: "#3B2416", hairStyle: "bun",   shirt: "#F6B40E" },
+];
+
+/* Christmas in Australia (AEDT, UTC+11): 25 Dec 00:00 Sydney time */
+function christmasTarget(now){
+  let y = now.getUTCFullYear();
+  let t = Date.UTC(y, 11, 24, 13, 0, 0);           // 25 Dec 00:00 AEDT
+  // after 26 Dec (AU) roll over to next year
+  if (now.getTime() > Date.UTC(y, 11, 26, 13, 0, 0)) t = Date.UTC(y + 1, 11, 24, 13, 0, 0);
+  return t;
+}
+const params = new URLSearchParams(location.search);
+const PREVIEW = params.get("preview"); // ?preview=card to test the reveal
+
+/* ---------- load optional photos ---------- */
+FAMILY.forEach(m => { if (m.photo) { const im = new Image(); im.src = m.photo; m._img = im; im.onload = () => renderPicker(); } });
+
+/* ---------- character drawing ---------- */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+function drawHead(ctx, m, hx, hy, R){
+  // hair behind
+  ctx.fillStyle = m.hair;
+  if (m.hairStyle === "long"){ rr(ctx, hx-R*1.1, hy-R*0.6, R*2.2, R*2.1, R*0.6); ctx.fill(); }
+  if (m.hairStyle === "bun"){ ctx.beginPath(); ctx.arc(hx+R*0.9, hy-R*0.2, R*0.45, 0, 7); ctx.fill(); }
+  // face
+  if (m._img && m._img.complete && m._img.naturalWidth){
+    ctx.save(); ctx.beginPath(); ctx.arc(hx,hy,R,0,7); ctx.clip();
+    ctx.drawImage(m._img, hx-R, hy-R, R*2, R*2); ctx.restore();
+    ctx.strokeStyle="#0B2545"; ctx.lineWidth=R*0.06; ctx.beginPath(); ctx.arc(hx,hy,R,0,7); ctx.stroke();
+  } else {
+    ctx.fillStyle = m.skin; ctx.beginPath(); ctx.arc(hx,hy,R,0,7); ctx.fill();
+    // ears
+    ctx.beginPath(); ctx.arc(hx-R,hy+R*0.1,R*0.18,0,7); ctx.arc(hx+R,hy+R*0.1,R*0.18,0,7); ctx.fill();
+    // hair front
+    ctx.fillStyle = m.hair;
+    if (m.hairStyle === "curly"){
+      for (let i=-3;i<=3;i++){ ctx.beginPath(); ctx.arc(hx+i*R*0.3, hy-R*0.55+Math.abs(i)*R*0.08, R*0.28,0,7); ctx.fill(); }
+    } else if (m.hairStyle !== "bald"){
+      ctx.beginPath(); ctx.ellipse(hx, hy-R*0.5, R*0.98, R*0.42, 0, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(hx-R*0.35, hy-R*0.45, R*0.55, R*0.25, 0.3, 0, 7); ctx.fill();
+    }
+    if (m.beard){ ctx.beginPath(); ctx.ellipse(hx, hy+R*0.55, R*0.75, R*0.45, 0, 0, Math.PI); ctx.fill(); }
+    // eyes
+    ctx.fillStyle="#1b1b1b";
+    ctx.beginPath(); ctx.arc(hx-R*0.33,hy+R*0.05,R*0.11,0,7); ctx.arc(hx+R*0.33,hy+R*0.05,R*0.11,0,7); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(hx-R*0.30,hy+R*0.01,R*0.04,0,7); ctx.arc(hx+R*0.36,hy+R*0.01,R*0.04,0,7); ctx.fill();
+    if (m.glasses){ ctx.strokeStyle="#1b1b1b"; ctx.lineWidth=R*0.07;
+      ctx.beginPath(); ctx.arc(hx-R*0.33,hy+R*0.05,R*0.24,0,7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx+R*0.33,hy+R*0.05,R*0.24,0,7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hx-R*0.09,hy+R*0.05); ctx.lineTo(hx+R*0.09,hy+R*0.05); ctx.stroke(); }
+    // cheeks + nose + smile
+    ctx.fillStyle="rgba(230,90,90,.35)";
+    ctx.beginPath(); ctx.arc(hx-R*0.55,hy+R*0.35,R*0.15,0,7); ctx.arc(hx+R*0.55,hy+R*0.35,R*0.15,0,7); ctx.fill();
+    ctx.fillStyle="#E58A7A"; ctx.beginPath(); ctx.arc(hx,hy+R*0.25,R*0.11,0,7); ctx.fill();
+    ctx.strokeStyle="#5a1d1d"; ctx.lineWidth=R*0.08; ctx.lineCap="round";
+    ctx.beginPath(); ctx.arc(hx,hy+R*0.38,R*0.28,0.2,Math.PI-0.2); ctx.stroke();
+  }
+  // Santa hat
+  ctx.fillStyle="#D62828";
+  ctx.beginPath(); ctx.moveTo(hx-R*0.95,hy-R*0.55);
+  ctx.quadraticCurveTo(hx-R*0.2,hy-R*2.1,hx+R*1.25,hy-R*1.35);
+  ctx.quadraticCurveTo(hx+R*0.5,hy-R*1.2,hx+R*0.95,hy-R*0.55); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#fff";
+  rr(ctx,hx-R*1.05,hy-R*0.78,R*2.1,R*0.38,R*0.18); ctx.fill();
+  ctx.beginPath(); ctx.arc(hx+R*1.28,hy-R*1.35,R*0.22,0,7); ctx.fill();
+}
+
+// x,y = feet (centre bottom). phase animates legs. s = scale (1 ≈ 100px tall)
+function drawPerson(ctx, m, x, y, s, phase=0, airborne=false){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  // legs
+  ctx.strokeStyle="#0B2545"; ctx.lineWidth=7; ctx.lineCap="round";
+  const a = airborne ? 0.5 : Math.sin(phase)*0.6;
+  ctx.beginPath(); ctx.moveTo(-6,-22); ctx.lineTo(-6+Math.sin(a)*14,-2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(6,-22);  ctx.lineTo(6-Math.sin(a)*14,-2); ctx.stroke();
+  // body (Christmas jumper)
+  ctx.fillStyle=m.shirt; rr(ctx,-16,-50,32,32,10); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(i*6-2,-36); ctx.lineTo(i*6,-40); ctx.lineTo(i*6+2,-36); ctx.closePath(); ctx.fill(); }
+  // arms
+  ctx.strokeStyle=m.shirt; ctx.lineWidth=7;
+  ctx.beginPath(); ctx.moveTo(-14,-44); ctx.lineTo(-24,-34+Math.sin(phase+1)*6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14,-44);  ctx.lineTo(24,-34-Math.sin(phase+1)*6); ctx.stroke();
+  drawHead(ctx, m, 0, -72, 22);
+  ctx.restore();
+}
+
+function avatarCanvas(m, size){
+  const c=document.createElement("canvas"); c.width=c.height=size*2;
+  const x=c.getContext("2d"); const R=size*0.52;
+  drawHead(x,m,size,size*1.12,R); return c;
+}
+
+/* ---------- character picker ---------- */
+let player = 0;
+const pick = document.getElementById("pick");
+function renderPicker(){
+  pick.querySelectorAll(".who").forEach(b=>b.remove());
+  FAMILY.forEach((m,i)=>{
+    const b=document.createElement("button"); b.className="who"+(i===player?" on":"");
+    b.appendChild(avatarCanvas(m,34)); b.append(m.name);
+    b.onclick=()=>{player=i; renderPicker();};
+    pick.appendChild(b);
+  });
+}
+renderPicker();
+
+/* ---------- tabs ---------- */
+let activeGame="run";
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  activeGame=t.dataset.g;
+  document.querySelectorAll(".game-wrap").forEach(w=>w.classList.toggle("on",w.id==="g-"+activeGame));
+  pick.style.display = activeGame==="mem" ? "none" : "flex";
+});
+
+const best = k => { try { return +(localStorage.getItem("best_"+k)||0); } catch(e){ return 0; } };
+const setBest = (k,v) => { try { if (v>best(k)) localStorage.setItem("best_"+k,v); } catch(e){} };
+
+/* =====================  GAME 1: GIFT RUN  ===================== */
+const run = (()=>{
+  const c=document.getElementById("runC"), ctx=c.getContext("2d");
+  const W=800,H=300,G=250;
+  let st, holding=false;
+  function reset(){ st={y:0,vy:0,obs:[],t:0,speed:6,score:0,next:60,over:false,started:false,clouds:[{x:100,y:50},{x:450,y:80},{x:700,y:40}]}; }
+  reset();
+  function jump(){
+    if (st.over){ reset(); st.started=true; return; }
+    if (!st.started){ st.started=true; }
+    if (st.y===0){ st.vy=-13; }
+  }
+  function press(e){ if(e) e.preventDefault(); holding=true; jump(); }
+  function release(){ holding=false; }
+  c.addEventListener("pointerdown",press); window.addEventListener("pointerup",release);
+  window.addEventListener("keydown",e=>{ if(activeGame!=="run"||document.getElementById("waiting").style.display==="none") return;
+    if(e.code==="Space"||e.code==="ArrowUp"){ e.preventDefault(); if(!e.repeat) press(); } });
+  window.addEventListener("keyup",e=>{ if(e.code==="Space"||e.code==="ArrowUp") release(); });
+
+  const kinds=["gift","tree","snowman","pudding"];
+  function spawn(){
+    const k = st.score>400 && Math.random()<0.2 ? "bird" : kinds[Math.floor(Math.random()*kinds.length)];
+    const o={k,x:W+20};
+    if(k==="gift"){o.w=30;o.h=28;} if(k==="tree"){o.w=34;o.h=50;} if(k==="snowman"){o.w=30;o.h=44;}
+    if(k==="pudding"){o.w=34;o.h=24;} if(k==="bird"){o.w=36;o.h=20;o.fy=G-78;}
+    st.obs.push(o);
+  }
+  function drawObs(o){
+    const x=o.x, b=o.fy?o.fy+o.h:G;
+    if(o.k==="gift"){ ctx.fillStyle="#A4161A"; ctx.fillRect(x,b-o.h,o.w,o.h); ctx.fillStyle="#F6B40E"; ctx.fillRect(x+o.w/2-3,b-o.h,6,o.h); ctx.fillRect(x,b-o.h/2-3,o.w,6);
+      ctx.beginPath(); ctx.ellipse(x+o.w/2-6,b-o.h-4,7,4,-.5,0,7); ctx.ellipse(x+o.w/2+6,b-o.h-4,7,4,.5,0,7); ctx.fill(); }
+    if(o.k==="tree"){ ctx.fillStyle="#6b3f1f"; ctx.fillRect(x+o.w/2-4,b-8,8,8); ctx.fillStyle="#1E7A46";
+      for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(x+o.w/2,b-o.h+i*12); ctx.lineTo(x-2+i*2,b-8-(2-i)*12); ctx.lineTo(x+o.w+2-i*2,b-8-(2-i)*12); ctx.fill(); }
+      ctx.fillStyle="#F6B40E"; ctx.beginPath(); ctx.arc(x+o.w/2,b-o.h,4,0,7); ctx.fill(); }
+    if(o.k==="snowman"){ ctx.fillStyle="#fff"; ctx.strokeStyle="#9bb"; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(x+15,b-13,13,0,7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(x+15,b-33,10,0,7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#111"; ctx.fillRect(x+8,b-48,14,6); ctx.fillStyle="#f07a1a"; ctx.beginPath(); ctx.moveTo(x+15,b-33); ctx.lineTo(x+24,b-31); ctx.lineTo(x+15,b-30); ctx.fill(); }
+    if(o.k==="pudding"){ ctx.fillStyle="#5a2e14"; ctx.beginPath(); ctx.arc(x+17,b,17,Math.PI,0); ctx.fill(); ctx.fillStyle="#fff";
+      ctx.beginPath(); ctx.ellipse(x+17,b-14,13,6,0,0,7); ctx.fill(); ctx.fillStyle="#1E7A46"; ctx.beginPath(); ctx.ellipse(x+14,b-22,5,3,.4,0,7); ctx.fill();
+      ctx.fillStyle="#d00"; ctx.beginPath(); ctx.arc(x+19,b-21,3,0,7); ctx.fill(); }
+    if(o.k==="bird"){ // flying seagull - stealing chips, very Aussie
+      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.ellipse(x+18,b-10,14,7,0,0,7); ctx.fill();
+      ctx.strokeStyle="#555"; ctx.lineWidth=3; const f=Math.sin(st.t*.3)*8;
+      ctx.beginPath(); ctx.moveTo(x+8,b-12); ctx.lineTo(x+16,b-20-f); ctx.lineTo(x+26,b-12); ctx.stroke();
+      ctx.fillStyle="#f6a90e"; ctx.beginPath(); ctx.moveTo(x+2,b-11); ctx.lineTo(x-5,b-9); ctx.lineTo(x+2,b-7); ctx.fill(); }
+  }
+  function step(){
+    const s=st;
+    if(s.started && !s.over){
+      s.t++; s.score+=0.25*s.speed/6; s.speed=6+s.score/120;
+      s.vy+= holding && s.vy<0 ? 0.45 : 0.9; s.y+=s.vy; if(s.y>0){s.y=0;s.vy=0;}
+      if(--s.next<=0){ spawn(); s.next=Math.max(38, 70+Math.random()*60 - s.speed*2); }
+      s.obs.forEach(o=>o.x-=s.speed); s.obs=s.obs.filter(o=>o.x>-60);
+      s.clouds.forEach(cl=>{cl.x-=s.speed*.2; if(cl.x<-80) cl.x=W+40;});
+      // collision (shrunken hitbox)
+      const px=80, py=G+s.y;
+      for(const o of s.obs){ const ob=o.fy?o.fy+o.h:G;
+        if(px+14>o.x+4 && px-14<o.x+o.w-4 && py-6>ob-o.h+4 && py-90<ob){ s.over=true; setBest("run",Math.floor(s.score)); }
+      }
+    }
+    // draw
+    const sky=ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,"#9fd0f5"); sky.addColorStop(1,"#e8f5ff");
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#FDD835"; ctx.beginPath(); ctx.arc(720,55,26,0,7); ctx.fill(); // summer Aussie sun
+    ctx.fillStyle="#fff"; s.clouds.forEach(cl=>{ctx.beginPath(); ctx.arc(cl.x,cl.y,18,0,7); ctx.arc(cl.x+20,cl.y-8,22,0,7); ctx.arc(cl.x+42,cl.y,18,0,7); ctx.fill();});
+    ctx.fillStyle="#f3dcaa"; ctx.fillRect(0,G,W,H-G); // beach sand
+    ctx.fillStyle="#2a8fd0"; ctx.fillRect(0,G+28,W,H-G-28); // sea
+    ctx.strokeStyle="#c9a96a"; ctx.lineWidth=2; for(let i=0;i<W;i+=40){ const xx=(i-(s.t*s.speed)%40); ctx.beginPath(); ctx.moveTo(xx,G+10); ctx.lineTo(xx+8,G+10); ctx.stroke(); }
+    s.obs.forEach(drawObs);
+    drawPerson(ctx, FAMILY[player], 80, G+s.y, 0.95, s.t*0.35, s.y<0);
+    ctx.fillStyle="#0B2545"; ctx.font="600 18px 'IBM Plex Mono',monospace"; ctx.textAlign="right";
+    ctx.fillText("HI "+String(best("run")).padStart(5,"0")+"   "+String(Math.floor(s.score)).padStart(5,"0"), W-16, 28);
+    ctx.textAlign="center";
+    if(!s.started){ ctx.font="800 26px Inter,sans-serif"; ctx.fillText("Tap or press Space to start! 🎅", W/2, 130); }
+    if(s.over){ ctx.font="800 30px Inter,sans-serif"; ctx.fillText("Oops! Ho-ho-hold on… 🎄", W/2, 120);
+      ctx.font="600 18px Inter,sans-serif"; ctx.fillText("Tap or press Space to play again", W/2, 155); }
+  }
+  return {step};
+})();
+
+/* =====================  GAME 2: CATCH THE PRESENTS  ===================== */
+const cat = (()=>{
+  const c=document.getElementById("catchC"), ctx=c.getContext("2d");
+  const W=800,H=450,FLOOR=430;
+  let st, keys={};
+  function reset(){ st={x:W/2,items:[],score:0,lives:3,t:0,next:30,over:false,started:false,pops:[]}; }
+  reset();
+  function toCanvasX(e){ const r=c.getBoundingClientRect(); return (e.clientX-r.left)*W/r.width; }
+  c.addEventListener("pointerdown",e=>{ e.preventDefault(); if(st.over) reset(); st.started=true; st.x=toCanvasX(e); c.setPointerCapture(e.pointerId); });
+  c.addEventListener("pointermove",e=>{ if(e.buttons||e.pointerType==="mouse") st.x=toCanvasX(e); });
+  window.addEventListener("keydown",e=>{ if(activeGame!=="catch") return;
+    if(["ArrowLeft","ArrowRight","Space"].includes(e.code)){ e.preventDefault(); keys[e.code]=true; if(st.over) reset(); st.started=true; } });
+  window.addEventListener("keyup",e=>keys[e.code]=false);
+  function spawn(){
+    const r=Math.random(), lvl=Math.min(st.score/30,1);
+    const k = r < 0.22+lvl*0.13 ? "coal" : r < 0.35+lvl*0.13 ? "cane" : r<0.42+lvl*0.13 ? "star" : "gift";
+    st.items.push({k,x:30+Math.random()*(W-60),y:-30,v:2.2+Math.random()*1.5+st.score/25,rot:Math.random()*6,col:["#A4161A","#1E7A46","#74ACDF","#F6B40E","#8e44ad"][Math.floor(Math.random()*5)]});
+  }
+  function drawItem(o){
+    ctx.save(); ctx.translate(o.x,o.y);
+    if(o.k==="gift"){ ctx.rotate(Math.sin(o.rot)*.2); ctx.fillStyle=o.col; ctx.fillRect(-16,-14,32,28); ctx.fillStyle="#fff"; ctx.fillRect(-3,-14,6,28); ctx.fillRect(-16,-3,32,6);
+      ctx.beginPath(); ctx.ellipse(-6,-18,7,4,-.5,0,7); ctx.ellipse(6,-18,7,4,.5,0,7); ctx.fill(); }
+    if(o.k==="cane"){ ctx.rotate(o.rot); ctx.lineCap="round"; ctx.lineWidth=8; ctx.strokeStyle="#fff";
+      ctx.beginPath(); ctx.moveTo(0,16); ctx.lineTo(0,-8); ctx.arc(-7,-8,7,0,Math.PI,true); ctx.stroke();
+      ctx.strokeStyle="#d62828"; ctx.setLineDash([5,5]); ctx.stroke(); ctx.setLineDash([]); }
+    if(o.k==="star"){ ctx.rotate(o.rot); ctx.fillStyle="#F6B40E"; ctx.beginPath(); for(let i=0;i<10;i++){const r=i%2?7:17,a=i*Math.PI/5; ctx.lineTo(Math.sin(a)*r,-Math.cos(a)*r);} ctx.fill(); }
+    if(o.k==="coal"){ ctx.rotate(o.rot); ctx.fillStyle="#222"; ctx.beginPath(); ctx.moveTo(-14,-6); ctx.lineTo(-4,-14); ctx.lineTo(12,-10); ctx.lineTo(15,6); ctx.lineTo(2,14); ctx.lineTo(-13,8); ctx.fill();
+      ctx.fillStyle="#555"; ctx.beginPath(); ctx.arc(-3,-4,3,0,7); ctx.fill(); }
+    ctx.restore();
+  }
+  function step(){
+    const s=st;
+    if(s.started && !s.over){
+      s.t++;
+      if(keys.ArrowLeft) s.x-=9; if(keys.ArrowRight) s.x+=9; s.x=Math.max(30,Math.min(W-30,s.x));
+      if(--s.next<=0){ spawn(); s.next=Math.max(14,40-s.score/3); }
+      for(const o of s.items){ o.y+=o.v; o.rot+=.03;
+        if(!o.hit && o.y>FLOOR-160 && o.y<FLOOR-110 && Math.abs(o.x-s.x)<42){ o.hit=true;
+          const pts={gift:1,cane:2,star:3,coal:0}[o.k];
+          if(o.k==="coal"){ s.lives--; s.pops.push({x:o.x,y:o.y,t:40,txt:"-1 ❤️"}); if(s.lives<=0){s.over=true; setBest("catch",s.score);} }
+          else { s.score+=pts; s.pops.push({x:o.x,y:o.y,t:40,txt:"+"+pts}); }
+        }
+      }
+      s.items=s.items.filter(o=>!o.hit && o.y<H+30);
+      s.pops.forEach(p=>{p.t--;p.y-=1;}); s.pops=s.pops.filter(p=>p.t>0);
+    }
+    // night garden background
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0B2545"); g.addColorStop(1,"#1f4f86");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="rgba(255,255,255,.7)"; for(let i=0;i<40;i++){ ctx.fillRect((i*137)%W,(i*71)%(H-120),2,2); }
+    // fairy lights
+    for(let i=0;i<20;i++){ const x=20+i*40, y=18+Math.sin(i)*6; ctx.fillStyle=["#ff5a5a","#ffd84a","#7cf08b","#6cc6ff"][(i+Math.floor(s.t/15))%4];
+      ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill(); }
+    ctx.fillStyle="#e9f3fb"; ctx.fillRect(0,FLOOR,W,H-FLOOR);
+    s.items.forEach(drawItem);
+    // player holding sack
+    drawPerson(ctx, FAMILY[player], s.x, FLOOR, 1.05, s.t*.2);
+    // Santa sack held over the head
+    ctx.fillStyle="#8B5A2B"; ctx.beginPath(); ctx.ellipse(s.x,FLOOR-140,34,12,0,0,Math.PI); ctx.fill();
+    ctx.strokeStyle="#5e3b1a"; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(s.x,FLOOR-140,34,6,0,0,7); ctx.stroke();
+    ctx.fillStyle="#fff"; ctx.font="700 22px Inter,sans-serif"; ctx.textAlign="center";
+    s.pops.forEach(p=>{ ctx.globalAlpha=p.t/40; ctx.fillText(p.txt,p.x,p.y); }); ctx.globalAlpha=1;
+    ctx.textAlign="left"; ctx.font="600 18px 'IBM Plex Mono',monospace";
+    ctx.fillText("🎁 "+s.score+"   BEST "+best("catch"), 16, 56);
+    ctx.textAlign="right"; ctx.fillText("❤️".repeat(Math.max(0,s.lives)), W-16, 56);
+    ctx.textAlign="center";
+    if(!s.started){ ctx.font="800 28px Inter,sans-serif"; ctx.fillText("Tap or press ← → to start! 🎁", W/2, 200); }
+    if(s.over){ ctx.font="800 32px Inter,sans-serif"; ctx.fillText("Too much coal! 🪨 Score: "+s.score, W/2, 190);
+      ctx.font="600 18px Inter,sans-serif"; ctx.fillText("Tap or press ← → to play again", W/2, 225); }
+  }
+  return {step};
+})();
+
+/* =====================  GAME 3: FAMILY MEMORY  ===================== */
+(()=>{
+  const grid=document.getElementById("memGrid"), stat=document.getElementById("memStat");
+  const extras=["🎄","🎁","⛄","🦘","🧉","🥩","🌟","🦌"];
+  let open=[], lock=false, moves=0, found=0, total=0;
+  function build(){
+    grid.innerHTML=""; open=[]; lock=false; moves=0; found=0;
+    const faces = FAMILY.map((m,i)=>({id:"f"+i,m}));
+    const items = faces.concat(extras.map(e=>({id:e,e}))).slice(0,8);
+    total=items.length;
+    const deck=[...items,...items].sort(()=>Math.random()-.5);
+    grid.style.gridTemplateColumns="repeat(4,1fr)";
+    deck.forEach(it=>{
+      const card=document.createElement("div"); card.className="card"; card.dataset.id=it.id;
+      card.innerHTML='<div class="in"><div class="b">🎅</div><div class="f"></div></div>';
+      const f=card.querySelector(".f");
+      if(it.m){ f.appendChild(avatarCanvas(it.m,60)); } else f.textContent=it.e;
+      card.onclick=()=>flip(card);
+      grid.appendChild(card);
+    });
+    stat.textContent="Find all the pairs!";
+  }
+  function flip(card){
+    if(lock||card.classList.contains("flip")) return;
+    card.classList.add("flip"); open.push(card);
+    if(open.length===2){ moves++; lock=true;
+      const [a,b]=open;
+      if(a.dataset.id===b.dataset.id){ a.classList.add("done"); b.classList.add("done"); open=[]; lock=false; found++;
+        if(found===total){ stat.textContent="🎉 You did it in "+moves+" moves!"; return; } }
+      else setTimeout(()=>{ a.classList.remove("flip"); b.classList.remove("flip"); open=[]; lock=false; },800);
+      stat.textContent="Moves: "+moves+" · Pairs: "+found+"/"+total;
+    }
+  }
+  document.getElementById("memReset").onclick=build;
+  build();
+})();
+
+/* ---------- main loop ---------- */
+function loop(){ if(activeGame==="run") run.step(); if(activeGame==="catch") cat.step(); requestAnimationFrame(loop); }
+
+/* ---------- countdown & reveal ---------- */
+const pad=n=>String(n).padStart(2,"0");
+let revealed=false;
+function tick(){
+  const now=new Date(), target=christmasTarget(now);
+  let diff=target-now.getTime();
+  const isXmas = PREVIEW==="card" || (PREVIEW!=="countdown" && diff<=0);
+  if(isXmas){ if(!revealed) showReveal(); return; }
+  const d=Math.floor(diff/864e5); diff-=d*864e5;
+  const h=Math.floor(diff/36e5); diff-=h*36e5;
+  const m=Math.floor(diff/6e4); diff-=m*6e4;
+  document.getElementById("d").textContent=pad(d);
+  document.getElementById("h").textContent=pad(h);
+  document.getElementById("m").textContent=pad(m);
+  document.getElementById("s").textContent=pad(Math.floor(diff/1000));
+}
+function showReveal(){
+  revealed=true;
+  document.getElementById("waiting").style.display="none";
+  document.getElementById("reveal").style.display="block";
+  window.scrollTo(0,0);
+}
+document.getElementById("envelope").onclick=()=>{
+  document.getElementById("envelope").style.display="none";
+  document.getElementById("cardBox").style.display="block";
+  fitCard(); confetti();
+};
+function fitCard(){
+  const box=document.getElementById("cardBox"), sc=document.getElementById("cardScale");
+  const avail=Math.min(document.querySelector("main").clientWidth-8, 900);
+  const k=Math.min(1.1, avail/794);
+  sc.style.transform="scale("+k+")"; box.style.width=794*k+"px"; box.style.height=559*k+"px";
+}
+window.addEventListener("resize",()=>{ if(document.getElementById("cardBox").style.display!=="none") fitCard(); });
+
+/* ---------- snow + confetti ---------- */
+const sn=document.getElementById("snow"), sx=sn.getContext("2d"); let flakes=[], conf=[];
+function sizeSnow(){ sn.width=innerWidth; sn.height=innerHeight; }
+sizeSnow(); addEventListener("resize",sizeSnow);
+for(let i=0;i<90;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,v:.4+Math.random()*1.2,w:Math.random()*6});
+function confetti(){ for(let i=0;i<220;i++) conf.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:-Math.random()*14-3,c:["#74ACDF","#F6B40E","#A4161A","#1E7A46","#fff"][i%5],r:Math.random()*6,t:220}); }
+function snowLoop(){
+  sx.clearRect(0,0,sn.width,sn.height); sx.fillStyle="rgba(255,255,255,.85)";
+  flakes.forEach(f=>{ f.y+=f.v; f.w+=.01; f.x+=Math.sin(f.w)*.4; if(f.y>sn.height){f.y=-5;f.x=Math.random()*sn.width;} sx.beginPath(); sx.arc(f.x,f.y,f.r,0,7); sx.fill(); });
+  conf.forEach(p=>{ p.vy+=.3; p.x+=p.vx; p.y+=p.vy; p.vx*=.99; p.r+=.2; p.t--; sx.save(); sx.translate(p.x,p.y); sx.rotate(p.r); sx.fillStyle=p.c; sx.fillRect(-4,-2,8,4); sx.restore(); });
+  conf=conf.filter(p=>p.t>0 && p.y<sn.height+20);
+  requestAnimationFrame(snowLoop);
+}
+
+tick(); setInterval(tick,1000); loop(); snowLoop();
+</script>
+</body>
+</html>
