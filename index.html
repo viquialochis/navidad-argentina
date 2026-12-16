@@ -174,15 +174,15 @@
    extras    : glasses, glassesOnHead, necklace, freckles, bigSmile, wide
    ===================================================================== */
 const FAMILY = [
-  { name: "Chris", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/chris.png",   skin: "#EEC1A2", hair: "#E4E2DC", hairStyle: "receding", hat: "santa",
+  { name: "Chris", photo: "photos/chris.png",   skin: "#EEC1A2", hair: "#E4E2DC", hairStyle: "receding", hat: "santa",
     top: "polo", shirt: "#3A4A63", wide: true },
-  { name: "Melissa", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/melissa.png",   skin: "#F0C7A8", hair: "#9C958E", hairStyle: "bob", hat: "antlers",
+  { name: "Melissa", photo: "photos/melissa.png",   skin: "#F0C7A8", hair: "#9C958E", hairStyle: "bob", hat: "antlers",
     top: "tee", shirt: "#F28DB0", glassesOnHead: true },
-  { name: "Tilly", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/tilly.png", skin: "#E9B993", hair: "#3A2418", hairStyle: "ponytail", hat: "elf",
+  { name: "Tilly", photo: "photos/tilly.png", skin: "#E9B993", hair: "#3A2418", hairStyle: "ponytail", hat: "elf",
     top: "tank", shirt: "#FAFAF7", necklace: true, bigSmile: true },
-  { name: "Livi", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/livi.png", skin: "#F3CDB2", hair: "#5A3726", hairStyle: "ponytail", hat: "santa",
+  { name: "Livi", photo: "photos/livi.png", skin: "#F3CDB2", hair: "#5A3726", hairStyle: "ponytail", hat: "santa",
     top: "zip", shirt: "#C9CCD1", freckles: true, bigSmile: true },
-  { name: "Nick", faceBox: [0.5,0.5,0.47,0.47], photo: "photos/nick.png",  skin: "#EBBC9C", hair: "#3B2618", hairStyle: "short", hat: "tree",
+  { name: "Nick", photo: "photos/nick.png",  skin: "#EBBC9C", hair: "#3B2618", hairStyle: "short", hat: "tree",
     top: "tee", shirt: "#2F5A3A", bigSmile: true, wide: true },
 ];
 
@@ -199,20 +199,20 @@ const PREVIEW = params.get("preview"); // ?preview=card to test the reveal
 
 /* ---------- load optional photos ---------- */
 /* Cut the face out of the photo with soft edges (no circle) */
-function makeFace(im, box){
-  const [cx,cy,rx,ry] = box || [0.5,0.52,0.33,0.42];
-  const W=160,H=200, c=document.createElement("canvas"); c.width=W; c.height=H;
+function makeFace(im){
+  // photos/*.png are already cropped to the face (following the hand-drawn circles)
+  const W=im.naturalWidth, H=im.naturalHeight, c=document.createElement("canvas"); c.width=W; c.height=H;
   const x=c.getContext("2d");
-  x.drawImage(im, (cx-rx)*im.naturalWidth, (cy-ry)*im.naturalHeight, 2*rx*im.naturalWidth, 2*ry*im.naturalHeight, 0,0,W,H);
+  x.drawImage(im,0,0);
   x.globalCompositeOperation="destination-in";
   x.save(); x.translate(W/2,H/2); x.scale(1,H/W);
   const g=x.createRadialGradient(0,0,0,0,0,W/2);
-  g.addColorStop(0,"#000"); g.addColorStop(0.7,"#000"); g.addColorStop(1,"rgba(0,0,0,0)");
+  g.addColorStop(0,"#000"); g.addColorStop(0.8,"#000"); g.addColorStop(0.98,"rgba(0,0,0,0)");
   x.fillStyle=g; x.beginPath(); x.arc(0,0,W/2,0,7); x.fill(); x.restore();
   return c;
 }
 FAMILY.forEach(m => { if (m.photo) { const im = new Image(); im.src = m.photo; m._img = im;
-  im.onload = () => { m._face = makeFace(im, m.faceBox); renderPicker(); if (window.memBuild) memBuild(); }; } });
+  im.onload = () => { m._face = makeFace(im); renderPicker(); if (window.memBuild) memBuild(); }; } });
 
 /* ---------- character drawing ---------- */
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -287,10 +287,12 @@ function drawHead(ctx, m, hx, hy, R){
   // face
   if (hasPhoto){
     // big bobble-head: the real face, faded at the edges
+    const FW=R*2.1, FH=FW*m._face.height/m._face.width, bottom=hy+R*1.15, top=bottom-FH, fc=bottom-FH/2;
     ctx.fillStyle = m.skin;
-    ctx.beginPath(); ctx.arc(hx-R*0.92,hy+R*0.15,R*0.2,0,7); ctx.arc(hx+R*0.92,hy+R*0.15,R*0.2,0,7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(hx,hy+R*0.08,R*0.93,R*1.12,0,0,7); ctx.fill();
-    ctx.drawImage(m._face, hx-R*1.0, hy+R*0.08-R*1.25, R*2.0, R*2.5);
+    ctx.beginPath(); ctx.arc(hx-FW*0.44,fc+R*0.1,R*0.2,0,7); ctx.arc(hx+FW*0.44,fc+R*0.1,R*0.2,0,7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(hx,fc,FW*0.42,FH*0.42,0,0,7); ctx.fill();
+    ctx.drawImage(m._face, hx-FW/2, top, FW, FH);
+    m._hatY = top + FH*0.2 + R*0.45;
   } else {
     ctx.fillStyle = m.skin;
     ctx.beginPath(); ctx.arc(hx-R*fw,hy+R*0.1,R*0.18,0,7); ctx.arc(hx+R*fw,hy+R*0.1,R*0.18,0,7); ctx.fill(); // ears
@@ -355,7 +357,7 @@ function drawHead(ctx, m, hx, hy, R){
     }
   }
   // with a real face, lift the cap so it doesn't cover the eyes
-  drawHeadwear(ctx, m, hx, (m._face && m.hat==="cap") ? hy-R*0.42 : (m._face && m.hat==="tree") ? hy-R*0.15 : hy, R);
+  drawHeadwear(ctx, m, hx, m._face ? m._hatY : hy, R);
 }
 
 // x,y = feet (centre bottom). phase animates legs. s = scale (1 ≈ 100px tall)
