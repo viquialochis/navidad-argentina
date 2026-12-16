@@ -175,16 +175,26 @@
    extras    : glasses, glassesOnHead, necklace, freckles, bigSmile, wide
    ===================================================================== */
 const FAMILY = [
-  { name: "Chris", photo: "photos/chris.png",   skin: "#EEC1A2", hair: "#E4E2DC", hairStyle: "receding", hat: "santa",
-    top: "polo", shirt: "#3A4A63", wide: true },
-  { name: "Melissa", photo: "photos/melissa.png",   skin: "#F0C7A8", hair: "#9C958E", hairStyle: "bob", hat: "antlers",
-    top: "tee", shirt: "#F28DB0", glassesOnHead: true },
-  { name: "Tilly", photo: "photos/tilly.png", skin: "#E9B993", hair: "#3A2418", hairStyle: "pulled", hat: "elf",
-    top: "tank", shirt: "#FAFAF7", necklace: true, bigSmile: true },
-  { name: "Livi", photo: "photos/livi.png", skin: "#F3CDB2", hair: "#5A3726", hairStyle: "pulled", hat: "santa",
-    top: "zip", shirt: "#C9CCD1", freckles: true, bigSmile: true },
-  { name: "Nick", photo: "photos/nick.png",  skin: "#EBBC9C", hair: "#3B2618", hairStyle: "short", hat: "tree",
-    top: "tee", shirt: "#2F5A3A", bigSmile: true, wide: true },
+  { name: "Chris", skin: "#E7AE92", hair: "#EEEBE5", hairShade: "#C9C4BC", hairStyle: "receding", hat: "santa",
+    top: "polo", shirt: "#3A4A63",
+    face: { w: 1.0, h: 1.04, jaw: 0.78 }, brow: { c: "#BDB6AA", t: 0.09, arch: 0.04 }, eye: { c: "#5B7183", open: 0.75 },
+    nose: { s: 1.25, bulb: true }, mouth: { w: 0.38, d: 0.24, teeth: 0.55 }, wrinkles: true, ruddy: 0.4 },
+  { name: "Melissa", skin: "#EDBB9E", hair: "#8F8A84", hairShade: "#BEB8B0", hairStyle: "shag", hat: "antlers",
+    top: "tee", shirt: "#F28DB0", glassesOnHead: true,
+    face: { w: 0.9, h: 1.05, jaw: 0.6 }, brow: { c: "#5E5650", t: 0.07, arch: 0.08 }, eye: { c: "#4A3326", open: 0.7 },
+    nose: { s: 1.0 }, mouth: { w: 0.4, d: 0.32, teeth: 0.6 }, wrinkles: true, ruddy: 0.3 },
+  { name: "Tilly", skin: "#E8B48E", hair: "#2A1911", hairShade: "#4A3022", hairStyle: "slick", hat: "elf",
+    top: "tank", shirt: "#FAFAF7", necklace: true, earrings: true,
+    face: { w: 0.97, h: 1.0, jaw: 0.66 }, brow: { c: "#2A1911", t: 0.11, arch: 0.07 }, eye: { c: "#3B2416", open: 0.7 },
+    nose: { s: 0.95 }, mouth: { w: 0.36, d: 0.22, teeth: 0.6 }, ruddy: 0.25, hairline: 0.64 },
+  { name: "Livi", skin: "#F1C6AC", hair: "#4A2E1E", hairShade: "#6B4632", hairStyle: "slick", hat: "santa",
+    top: "zip", shirt: "#D3D5D9",
+    face: { w: 0.86, h: 1.08, jaw: 0.52 }, brow: { c: "#4A2E1E", t: 0.08, arch: 0.06 }, eye: { c: "#5A6B4E", open: 0.65 },
+    nose: { s: 1.1 }, mouth: { w: 0.42, d: 0.32, teeth: 0.75 }, ruddy: 0.45, hairline: 0.56 },
+  { name: "Nick", skin: "#E9B596", hair: "#3B2618", hairShade: "#5a3c28", hairStyle: "short", hat: "tree",
+    top: "tee", shirt: "#2F5A3A",
+    face: { w: 1.04, h: 1.04, jaw: 0.84 }, brow: { c: "#2E1E14", t: 0.13, arch: 0.03 }, eye: { c: "#5E5A3A", open: 0.55 },
+    nose: { s: 1.05 }, mouth: { w: 0.5, d: 0.36, teeth: 0.8 }, stubble: true, ruddy: 0.45 },
 ];
 
 /* Christmas in Australia (AEDT, UTC+11): 25 Dec 00:00 Sydney time */
@@ -275,90 +285,161 @@ function drawHeadwear(ctx, m, hx, hy, R){
   }
 }
 
+function facePath(ctx, hx, hy, R, f){
+  const w=R*f.w, h=R*f.h, j=R*f.jaw;
+  ctx.beginPath();
+  ctx.moveTo(hx-w, hy);
+  ctx.bezierCurveTo(hx-w, hy-h*1.35, hx+w, hy-h*1.35, hx+w, hy);
+  ctx.bezierCurveTo(hx+w, hy+h*0.55, hx+j, hy+h, hx, hy+h);
+  ctx.bezierCurveTo(hx-j, hy+h, hx-w, hy+h*0.55, hx-w, hy);
+  ctx.closePath();
+}
+
 function drawHead(ctx, m, hx, hy, R){
-  const fw = m.wide ? 1.08 : 1;   // face width factor
+  const f = m.face || {w:0.95,h:1.02,jaw:0.65};
   const hs = m.hairStyle;
-  // hair behind the head
-  ctx.fillStyle = m.hair;
-  if (hs === "long"){ rr(ctx, hx-R*1.1, hy-R*0.6, R*2.2, R*2.1, R*0.6); ctx.fill(); }
-  const hasPhoto = !!m._face;
-  if (hs === "bob" && !hasPhoto){ ctx.beginPath(); ctx.ellipse(hx, hy+R*0.05, R*1.15, R*1.05, 0, Math.PI*0.95, Math.PI*0.05); ctx.lineTo(hx+R*1.1,hy+R*0.55); ctx.lineTo(hx-R*1.1,hy+R*0.55); ctx.closePath(); ctx.fill(); }
-  if (hs === "ponytail"){ ctx.beginPath(); ctx.ellipse(hx+R*1.05, hy+R*0.15, R*0.3, R*0.75, -0.25, 0, 7); ctx.fill(); }
+  ctx.lineCap="round"; ctx.lineJoin="round";
 
-  // face
-  if (hasPhoto){
-    // big bobble-head: the real face, faded at the edges
-    const FW=R*2.1, FH=FW*m._face.height/m._face.width, bottom=hy+R*1.15, top=bottom-FH, fc=bottom-FH/2;
-    ctx.fillStyle = m.skin;
-    ctx.beginPath(); ctx.arc(hx-FW*0.44,fc+R*0.1,R*0.2,0,7); ctx.arc(hx+FW*0.44,fc+R*0.1,R*0.2,0,7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(hx,fc,FW*0.42,FH*0.42,0,0,7); ctx.fill();
-    ctx.drawImage(m._face, hx-FW/2, top, FW, FH);
-    m._hatY = top + FH*0.2 + R*0.45;
-  } else {
-    ctx.fillStyle = m.skin;
-    ctx.beginPath(); ctx.arc(hx-R*fw,hy+R*0.1,R*0.18,0,7); ctx.arc(hx+R*fw,hy+R*0.1,R*0.18,0,7); ctx.fill(); // ears
-    ctx.beginPath(); ctx.ellipse(hx,hy,R*fw,R,0,0,7); ctx.fill();
+  // ---- hair behind the head
+  if (hs === "shag"){ // shoulder-length layered bob
+    ctx.fillStyle=m.hair; ctx.beginPath();
+    ctx.moveTo(hx-R*1.05, hy-R*0.2);
+    ctx.bezierCurveTo(hx-R*1.25, hy-R*1.45, hx+R*1.25, hy-R*1.45, hx+R*1.05, hy-R*0.2);
+    ctx.lineTo(hx+R*1.18, hy+R*0.55); ctx.lineTo(hx+R*0.98, hy+R*0.45); ctx.lineTo(hx+R*1.08, hy+R*0.85);
+    ctx.lineTo(hx+R*0.8, hy+R*0.7); ctx.lineTo(hx+R*0.7, hy+R*0.4);
+    ctx.lineTo(hx-R*0.7, hy+R*0.4); ctx.lineTo(hx-R*0.8, hy+R*0.72); ctx.lineTo(hx-R*1.1, hy+R*0.85);
+    ctx.lineTo(hx-R*1.0, hy+R*0.45); ctx.lineTo(hx-R*1.2, hy+R*0.5); ctx.closePath(); ctx.fill();
+  }
 
-    // hair on top
-    ctx.fillStyle = m.hair;
-    if (hs === "curly"){
-      for (let i=-3;i<=3;i++){ ctx.beginPath(); ctx.arc(hx+i*R*0.3, hy-R*0.55+Math.abs(i)*R*0.08, R*0.28,0,7); ctx.fill(); }
-    } else if (hs === "receding"){
-      ctx.beginPath(); ctx.ellipse(hx-R*0.85*fw, hy-R*0.25, R*0.25, R*0.45, 0.3, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(hx+R*0.85*fw, hy-R*0.25, R*0.25, R*0.45, -0.3, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(hx, hy-R*0.72, R*0.75, R*0.25, 0, Math.PI, 0); ctx.fill();
-    } else if (hs === "ponytail"){
-      ctx.beginPath(); ctx.ellipse(hx, hy-R*0.42, R*1.0*fw, R*0.62, 0, Math.PI, 0); ctx.fill();
-      ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=R*0.05; ctx.beginPath(); ctx.moveTo(hx,hy-R*1.0); ctx.quadraticCurveTo(hx-R*0.5,hy-R*0.7,hx-R*0.9,hy-R*0.3); ctx.stroke();
-    } else if (hs === "bob"){
-      ctx.beginPath(); ctx.ellipse(hx, hy-R*0.45, R*1.05, R*0.55, 0, Math.PI, 0); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(hx-R*0.3, hy-R*0.5, R*0.7, R*0.3, 0.35, 0, 7); ctx.fill(); // side fringe
-      ctx.fillRect(hx-R*1.12, hy-R*0.5, R*0.22, R*1.0); ctx.fillRect(hx+R*0.9, hy-R*0.5, R*0.22, R*1.0);
-    } else if (hs !== "bald"){
-      ctx.beginPath(); ctx.ellipse(hx, hy-R*0.5, R*0.98*fw, R*0.42, 0, Math.PI, 0); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(hx-R*0.35, hy-R*0.45, R*0.55, R*0.25, 0.3, 0, 7); ctx.fill();
-    }
-    if (m.beard){ ctx.beginPath(); ctx.ellipse(hx, hy+R*0.55, R*0.75, R*0.45, 0, 0, Math.PI); ctx.fill(); }
+  if (hs === "slick"){ // pulled-back hair seen behind the ears
+    ctx.fillStyle=m.hair; ctx.beginPath(); ctx.ellipse(hx, hy-R*0.15, R*f.w*1.12, R*0.98, 0, 0, 7); ctx.fill();
+  }
+  // ---- ears
+  const ew=R*f.w;
+  ctx.fillStyle=m.skin;
+  ctx.beginPath(); ctx.ellipse(hx-ew, hy+R*0.08, R*0.17, R*0.24, 0.2, 0, 7); ctx.ellipse(hx+ew, hy+R*0.08, R*0.17, R*0.24, -0.2, 0, 7); ctx.fill();
+  ctx.strokeStyle="rgba(150,70,50,.35)"; ctx.lineWidth=R*0.04;
+  ctx.beginPath(); ctx.arc(hx-ew-R*0.02, hy+R*0.08, R*0.09, 1.8, 4.5); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx+ew+R*0.02, hy+R*0.08, R*0.09, -1.4, 1.3); ctx.stroke();
+  if (m.earrings){ ctx.strokeStyle="#D9A93A"; ctx.lineWidth=R*0.05;
+    ctx.beginPath(); ctx.arc(hx-ew-R*0.02, hy+R*0.36, R*0.08, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx+ew+R*0.02, hy+R*0.36, R*0.08, 0, 7); ctx.stroke(); }
 
-    // eyebrows
-    ctx.strokeStyle = hs==="receding" ? "#a9a49a" : (hs==="bob" ? "#6c655e" : m.hair); ctx.lineWidth=R*0.08; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(hx-R*0.5,hy-R*0.2); ctx.lineTo(hx-R*0.18,hy-R*0.24); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(hx+R*0.18,hy-R*0.24); ctx.lineTo(hx+R*0.5,hy-R*0.2); ctx.stroke();
-    // eyes (happy squint for big smilers)
-    ctx.fillStyle="#1b1b1b"; ctx.strokeStyle="#1b1b1b";
-    if (m.bigSmile){
-      ctx.lineWidth=R*0.09;
-      ctx.beginPath(); ctx.arc(hx-R*0.33,hy+R*0.08,R*0.12,Math.PI*1.1,Math.PI*1.9); ctx.stroke();
-      ctx.beginPath(); ctx.arc(hx+R*0.33,hy+R*0.08,R*0.12,Math.PI*1.1,Math.PI*1.9); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.arc(hx-R*0.33,hy+R*0.05,R*0.11,0,7); ctx.arc(hx+R*0.33,hy+R*0.05,R*0.11,0,7); ctx.fill();
-      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(hx-R*0.30,hy+R*0.01,R*0.04,0,7); ctx.arc(hx+R*0.36,hy+R*0.01,R*0.04,0,7); ctx.fill();
+  // ---- face
+  ctx.fillStyle=m.skin; facePath(ctx,hx,hy,R,f); ctx.fill();
+  ctx.save(); facePath(ctx,hx,hy,R,f); ctx.clip();
+  // soft shading on the jaw / sides
+  const sh=ctx.createRadialGradient(hx-R*0.2,hy-R*0.2,R*0.3,hx,hy,R*1.25);
+  sh.addColorStop(0,"rgba(255,255,255,0)"); sh.addColorStop(1,"rgba(150,70,50,.28)");
+  ctx.fillStyle=sh; ctx.fillRect(hx-R*1.5,hy-R*1.5,R*3,R*3);
+  if (m.stubble){ ctx.fillStyle="rgba(60,40,30,.08)"; ctx.beginPath(); ctx.ellipse(hx,hy+R*0.9,R*0.8,R*0.35,0,0,7); ctx.fill(); }
+  ctx.restore();
+
+  // ---- hair in front
+  ctx.fillStyle=m.hair;
+  if (hs === "receding"){ // short white hair on the sides, high forehead
+    for (const d of [-1,1]){
+      ctx.beginPath(); ctx.moveTo(hx+d*R*0.98, hy+R*0.05);
+      ctx.quadraticCurveTo(hx+d*R*1.08, hy-R*0.55, hx+d*R*0.7, hy-R*0.85);
+      ctx.quadraticCurveTo(hx+d*R*0.75, hy-R*0.45, hx+d*R*0.86, hy-R*0.05); ctx.closePath(); ctx.fill();
     }
-    if (m.glasses){ ctx.strokeStyle="#1b1b1b"; ctx.lineWidth=R*0.07;
-      ctx.beginPath(); ctx.arc(hx-R*0.33,hy+R*0.05,R*0.24,0,7); ctx.stroke();
-      ctx.beginPath(); ctx.arc(hx+R*0.33,hy+R*0.05,R*0.24,0,7); ctx.stroke(); }
-    // cheeks, freckles, nose
-    ctx.fillStyle="rgba(230,90,90,.32)";
-    ctx.beginPath(); ctx.arc(hx-R*0.55,hy+R*0.35,R*0.15,0,7); ctx.arc(hx+R*0.55,hy+R*0.35,R*0.15,0,7); ctx.fill();
-    if (m.freckles){ ctx.fillStyle="rgba(140,80,50,.55)";
-      [[-.62,.25],[-.5,.32],[-.66,.38],[.62,.25],[.5,.32],[.66,.38],[-.1,.18],[.1,.18]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(hx+R*a,hy+R*b,R*0.035,0,7);ctx.fill();}); }
-    ctx.fillStyle="rgba(200,110,90,.8)"; ctx.beginPath(); ctx.ellipse(hx,hy+R*0.25,R*0.1,R*0.08,0,0,7); ctx.fill();
-    // mouth
-    if (m.bigSmile){
-      ctx.fillStyle="#7a1f1f"; ctx.beginPath(); ctx.moveTo(hx-R*0.38,hy+R*0.4); ctx.quadraticCurveTo(hx,hy+R*0.95,hx+R*0.38,hy+R*0.4); ctx.closePath(); ctx.fill();
-      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.moveTo(hx-R*0.33,hy+R*0.42); ctx.lineTo(hx+R*0.33,hy+R*0.42); ctx.quadraticCurveTo(hx,hy+R*0.6,hx-R*0.33,hy+R*0.42); ctx.fill();
-    } else {
-      ctx.strokeStyle="#7a2b2b"; ctx.lineWidth=R*0.08; ctx.lineCap="round";
-      ctx.beginPath(); ctx.arc(hx,hy+R*0.36,R*0.3,0.25,Math.PI-0.25); ctx.stroke();
-    }
-    if (m.glassesOnHead){ // sunglasses pushed up on the head
-      ctx.fillStyle="#2b2b2b";
-      ctx.beginPath(); ctx.ellipse(hx-R*0.33,hy-R*0.72,R*0.24,R*0.15,0,0,7); ctx.ellipse(hx+R*0.33,hy-R*0.72,R*0.24,R*0.15,0,0,7); ctx.fill();
-      ctx.fillRect(hx-R*0.12,hy-R*0.76,R*0.24,R*0.05);
+    ctx.beginPath(); ctx.ellipse(hx, hy-R*0.92, R*0.7, R*0.22, 0, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle=m.hairShade; ctx.lineWidth=R*0.04;
+    for (const d of [-1,1]){ ctx.beginPath(); ctx.moveTo(hx+d*R*0.95,hy-R*0.1); ctx.lineTo(hx+d*R*0.88,hy-R*0.5); ctx.stroke(); }
+  }
+  if (hs === "shag"){ // side-swept fringe
+    ctx.beginPath(); ctx.moveTo(hx-R*0.95, hy-R*0.05);
+    ctx.bezierCurveTo(hx-R*1.0, hy-R*1.1, hx+R*0.6, hy-R*1.25, hx+R*0.95, hy-R*0.15);
+    ctx.quadraticCurveTo(hx+R*0.6, hy-R*0.55, hx+R*0.1, hy-R*0.58);
+    ctx.quadraticCurveTo(hx-R*0.45, hy-R*0.55, hx-R*0.72, hy-R*0.3);
+    ctx.lineTo(hx-R*0.8, hy-R*0.02); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=m.hairShade; ctx.lineWidth=R*0.045;
+    [[-0.6,-0.6,-0.85,-0.15],[0.1,-0.85,0.55,-0.5],[0.55,-0.8,0.85,-0.3],[-0.2,-0.85,-0.5,-0.45]].forEach(([a,b,c,d])=>{ctx.beginPath();ctx.moveTo(hx+R*a,hy+R*b);ctx.quadraticCurveTo(hx+R*(a+c)/2+R*0.1,hy+R*(b+d)/2,hx+R*c,hy+R*d);ctx.stroke();});
+  }
+  if (hs === "slick" || hs === "short"){ // pulled back / short: hair hugging the head
+    const hl = m.hairline || (hs==="short" ? 0.6 : 0.5);
+    ctx.beginPath(); ctx.moveTo(hx-ew*1.0, hy+R*0.02);
+    ctx.bezierCurveTo(hx-ew*1.12, hy-R*1.35, hx+ew*1.12, hy-R*1.35, hx+ew*1.0, hy+R*0.02);
+    ctx.quadraticCurveTo(hx+ew*0.85, hy-R*(hl-0.1), hx+R*0.35, hy-R*hl);
+    ctx.quadraticCurveTo(hx+R*0.05, hy-R*(hl+0.02), hx-R*0.02, hy-R*(hl+0.08));
+    ctx.quadraticCurveTo(hx-R*0.15, hy-R*hl, hx-R*0.45, hy-R*(hl-0.03));
+    ctx.quadraticCurveTo(hx-ew*0.85, hy-R*(hl-0.1), hx-ew*1.0, hy+R*0.02); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=m.hairShade; ctx.lineWidth=R*0.05;
+    ctx.beginPath(); ctx.moveTo(hx-R*0.02,hy-R*(hl+0.1)); ctx.quadraticCurveTo(hx-R*0.55,hy-R*0.85,hx-R*0.9,hy-R*0.25); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx+R*0.05,hy-R*(hl+0.1)); ctx.quadraticCurveTo(hx+R*0.55,hy-R*0.85,hx+R*0.9,hy-R*0.25); ctx.stroke();
+  }
+
+  // ---- eyebrows
+  const b=m.brow||{c:m.hair,t:0.08,arch:0.05};
+  ctx.strokeStyle=b.c; ctx.lineWidth=R*b.t;
+  ctx.beginPath(); ctx.moveTo(hx-R*0.58,hy-R*0.2); ctx.quadraticCurveTo(hx-R*0.4,hy-R*(0.3+b.arch),hx-R*0.15,hy-R*0.24); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx+R*0.15,hy-R*0.24); ctx.quadraticCurveTo(hx+R*0.4,hy-R*(0.3+b.arch),hx+R*0.58,hy-R*0.2); ctx.stroke();
+
+  // ---- eyes (smiling almond eyes)
+  const e=m.eye||{c:"#3b2a1e",open:0.7};
+  for (const d of [-1,1]){
+    const ex=hx+d*R*0.36, ey=hy+R*0.02, w=R*0.17, h=R*0.13*e.open;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(ex-w,ey); ctx.quadraticCurveTo(ex,ey-h*2,ex+w,ey); ctx.quadraticCurveTo(ex,ey+h*0.9,ex-w,ey); ctx.closePath();
+    ctx.fillStyle="#fff"; ctx.fill(); ctx.clip();
+    ctx.fillStyle=e.c; ctx.beginPath(); ctx.arc(ex+d*R*0.01,ey-h*0.35,R*0.095,0,7); ctx.fill();
+    ctx.fillStyle="#111"; ctx.beginPath(); ctx.arc(ex+d*R*0.01,ey-h*0.35,R*0.045,0,7); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(ex+d*R*0.01+R*0.03,ey-h*0.55,R*0.025,0,7); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle="#2a1a14"; ctx.lineWidth=R*0.055;
+    ctx.beginPath(); ctx.moveTo(ex-w*1.05,ey+R*0.01); ctx.quadraticCurveTo(ex,ey-h*2.1,ex+w*1.05,ey+R*0.01); ctx.stroke();
+    // smiling lower lid
+    ctx.strokeStyle="rgba(150,70,50,.45)"; ctx.lineWidth=R*0.035;
+    ctx.beginPath(); ctx.moveTo(ex-w*0.8,ey+h*0.75); ctx.quadraticCurveTo(ex,ey+h*0.25,ex+w*0.8,ey+h*0.75); ctx.stroke();
+    if (m.wrinkles){ // crow's feet
+      ctx.strokeStyle="rgba(140,70,50,.4)"; ctx.lineWidth=R*0.03;
+      for (const k of [-1,0,1]){ ctx.beginPath(); ctx.moveTo(ex+d*w*1.15,ey+k*R*0.04); ctx.lineTo(ex+d*(w*1.15+R*0.12),ey+k*R*0.09); ctx.stroke(); }
     }
   }
-  // with a real face, lift the cap so it doesn't cover the eyes
-  drawHeadwear(ctx, m, hx, m._face ? m._hatY : hy, R);
+
+  // ---- cheeks
+  ctx.fillStyle="rgba(225,95,85,"+(0.18+(m.ruddy||0.2)*0.4)+")";
+  ctx.beginPath(); ctx.ellipse(hx-R*0.55,hy+R*0.36,R*0.2,R*0.13,0,0,7); ctx.ellipse(hx+R*0.55,hy+R*0.36,R*0.2,R*0.13,0,0,7); ctx.fill();
+
+  // ---- nose
+  const n=m.nose||{s:1}, ns=n.s;
+  ctx.fillStyle="rgba(170,80,60,.22)";
+  ctx.beginPath(); ctx.ellipse(hx,hy+R*0.27*ns,R*0.13*ns*(n.bulb?1.25:1),R*0.1*ns,0,0,7); ctx.fill();
+  ctx.strokeStyle="rgba(130,60,45,.7)"; ctx.lineWidth=R*0.045;
+  ctx.beginPath(); ctx.moveTo(hx+R*0.04,hy+R*0.02); ctx.quadraticCurveTo(hx+R*0.1*ns,hy+R*0.22*ns,hx+R*0.08*ns,hy+R*0.3*ns); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx-R*0.08*ns,hy+R*0.32*ns,R*0.05,Math.PI*0.9,Math.PI*1.9); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx+R*0.08*ns,hy+R*0.32*ns,R*0.05,Math.PI*1.1,Math.PI*2.1); ctx.stroke();
+
+  // ---- smile lines
+  ctx.strokeStyle="rgba(150,70,50,"+(m.wrinkles?0.45:0.25)+")"; ctx.lineWidth=R*0.035;
+  ctx.beginPath(); ctx.moveTo(hx-R*0.24,hy+R*0.3); ctx.quadraticCurveTo(hx-R*0.5,hy+R*0.5,hx-R*0.46,hy+R*0.68); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx+R*0.24,hy+R*0.3); ctx.quadraticCurveTo(hx+R*0.5,hy+R*0.5,hx+R*0.46,hy+R*0.68); ctx.stroke();
+
+  // ---- mouth (open, toothy smile)
+  const mo=m.mouth||{w:0.4,d:0.3,teeth:0.6}, mw=R*mo.w, my=hy+R*0.5, md=R*mo.d;
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(hx-mw,my); ctx.quadraticCurveTo(hx,my+R*0.06,hx+mw,my); ctx.quadraticCurveTo(hx,my+md*1.9,hx-mw,my); ctx.closePath();
+  ctx.fillStyle="#6E1F22"; ctx.fill(); ctx.clip();
+  ctx.fillStyle="#fff"; ctx.fillRect(hx-mw,my-R*0.05,mw*2,md*mo.teeth*0.9);
+  ctx.strokeStyle="rgba(0,0,0,.12)"; ctx.lineWidth=R*0.02;
+  for (let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(hx+i*mw*0.28,my); ctx.lineTo(hx+i*mw*0.28,my+md*mo.teeth*0.85); ctx.stroke(); }
+  ctx.fillStyle="#D96A6A"; ctx.beginPath(); ctx.ellipse(hx,my+md*1.0,mw*0.5,md*0.35,0,0,7); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle="rgba(150,60,55,.7)"; ctx.lineWidth=R*0.045;
+  ctx.beginPath(); ctx.moveTo(hx-mw,my); ctx.quadraticCurveTo(hx,my+md*1.9,hx+mw,my); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx-mw*1.05,my-R*0.02); ctx.quadraticCurveTo(hx,my+R*0.04,hx+mw*1.05,my-R*0.02); ctx.stroke();
+
+  if (m.wrinkles && hs==="receding"){ // forehead lines
+    ctx.strokeStyle="rgba(150,70,50,.3)"; ctx.lineWidth=R*0.03;
+    ctx.beginPath(); ctx.moveTo(hx-R*0.35,hy-R*0.42); ctx.quadraticCurveTo(hx,hy-R*0.47,hx+R*0.35,hy-R*0.42); ctx.stroke();
+  }
+  if (m.glassesOnHead){ // sunglasses pushed up on the head
+    ctx.fillStyle="#2b2b2b";
+    ctx.beginPath(); ctx.ellipse(hx-R*0.32,hy-R*0.78,R*0.25,R*0.15,0.08,0,7); ctx.ellipse(hx+R*0.32,hy-R*0.78,R*0.25,R*0.15,-0.08,0,7); ctx.fill();
+    ctx.fillRect(hx-R*0.1,hy-R*0.84,R*0.2,R*0.05);
+    ctx.fillStyle="rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(hx-R*0.38,hy-R*0.82,R*0.08,R*0.04,0,0,7); ctx.ellipse(hx+R*0.26,hy-R*0.82,R*0.08,R*0.04,0,0,7); ctx.fill();
+  }
+  drawHeadwear(ctx, m, hx, hy - R*0.08, R);
 }
 
 // x,y = feet (centre bottom). phase animates legs. s = scale (1 ≈ 100px tall)
