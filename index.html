@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Christmas Countdown 🎄 Australia → Argentina</title>
+<title>Christmas Countdown 🎄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;600;800&display=swap">
 <style>
@@ -64,7 +64,6 @@
 <!-- ============ COUNTDOWN + GAMES ============ -->
 <section id="waiting">
   <header>
-    <div class="kicker">✈ FLIGHT XMAS · SYD → ARG · BOARDING SOON</div>
     <h1>Christmas is coming!</h1>
     <p class="sub">Countdown to Christmas Day in Australia 🇦🇺 · ¡Ya casi es Navidad!</p>
     <canvas id="lineup" width="900" height="250" style="width:min(100%,640px);display:block;margin:0 auto 8px"></canvas>
@@ -163,7 +162,7 @@
   </div></div>
 </section>
 
-<footer>Made with love from Argentina 🇦🇷 for our family in Australia 🇦🇺</footer>
+<footer>Made with love for Chris, Melissa, Tilly, Livi &amp; Nick 🎄</footer>
 </main>
 
 <script>
@@ -175,15 +174,15 @@
    extras    : glasses, glassesOnHead, necklace, freckles, bigSmile, wide
    ===================================================================== */
 const FAMILY = [
-  { name: "Chris",   skin: "#EEC1A2", hair: "#E4E2DC", hairStyle: "receding", hat: "santa",
+  { name: "Chris", faceBox: [0.48,0.46,0.29,0.38], photo: "photos/chris.png",   skin: "#EEC1A2", hair: "#E4E2DC", hairStyle: "receding", hat: "santa",
     top: "polo", shirt: "#3A4A63", wide: true },
-  { name: "Melissa",   skin: "#F0C7A8", hair: "#9C958E", hairStyle: "bob", hat: "antlers",
+  { name: "Melissa", faceBox: [0.46,0.56,0.29,0.36], photo: "photos/melissa.png",   skin: "#F0C7A8", hair: "#9C958E", hairStyle: "bob", hat: "antlers",
     top: "tee", shirt: "#F28DB0", glassesOnHead: true },
-  { name: "Tilly", skin: "#E9B993", hair: "#3A2418", hairStyle: "ponytail", hat: "elf",
+  { name: "Tilly", faceBox: [0.50,0.58,0.30,0.39], photo: "photos/tilly.png", skin: "#E9B993", hair: "#3A2418", hairStyle: "ponytail", hat: "elf",
     top: "tank", shirt: "#FAFAF7", necklace: true, bigSmile: true },
-  { name: "Livi", skin: "#F3CDB2", hair: "#5A3726", hairStyle: "ponytail", hat: "santa",
+  { name: "Livi", faceBox: [0.58,0.55,0.30,0.38], photo: "photos/livi.png", skin: "#F3CDB2", hair: "#5A3726", hairStyle: "ponytail", hat: "santa",
     top: "zip", shirt: "#C9CCD1", freckles: true, bigSmile: true },
-  { name: "Nick",  skin: "#EBBC9C", hair: "#3B2618", hairStyle: "short", hat: "cap", capColor: "#6E7A4E",
+  { name: "Nick", faceBox: [0.51,0.56,0.36,0.44], photo: "photos/nick.png",  skin: "#EBBC9C", hair: "#3B2618", hairStyle: "short", hat: "cap", capColor: "#6E7A4E",
     top: "tee", shirt: "#2F5A3A", bigSmile: true, wide: true },
 ];
 
@@ -199,7 +198,21 @@ const params = new URLSearchParams(location.search);
 const PREVIEW = params.get("preview"); // ?preview=card to test the reveal
 
 /* ---------- load optional photos ---------- */
-FAMILY.forEach(m => { if (m.photo) { const im = new Image(); im.src = m.photo; m._img = im; im.onload = () => renderPicker(); } });
+/* Cut the face out of the photo with soft edges (no circle) */
+function makeFace(im, box){
+  const [cx,cy,rx,ry] = box || [0.5,0.52,0.33,0.42];
+  const W=160,H=200, c=document.createElement("canvas"); c.width=W; c.height=H;
+  const x=c.getContext("2d");
+  x.drawImage(im, (cx-rx)*im.naturalWidth, (cy-ry)*im.naturalHeight, 2*rx*im.naturalWidth, 2*ry*im.naturalHeight, 0,0,W,H);
+  x.globalCompositeOperation="destination-in";
+  x.save(); x.translate(W/2,H/2); x.scale(1,H/W);
+  const g=x.createRadialGradient(0,0,0,0,0,W/2);
+  g.addColorStop(0,"#000"); g.addColorStop(0.7,"#000"); g.addColorStop(1,"rgba(0,0,0,0)");
+  x.fillStyle=g; x.beginPath(); x.arc(0,0,W/2,0,7); x.fill(); x.restore();
+  return c;
+}
+FAMILY.forEach(m => { if (m.photo) { const im = new Image(); im.src = m.photo; m._img = im;
+  im.onload = () => { m._face = makeFace(im, m.faceBox); renderPicker(); if (window.memBuild) memBuild(); }; } });
 
 /* ---------- character drawing ---------- */
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -255,13 +268,17 @@ function drawHead(ctx, m, hx, hy, R){
   // hair behind the head
   ctx.fillStyle = m.hair;
   if (hs === "long"){ rr(ctx, hx-R*1.1, hy-R*0.6, R*2.2, R*2.1, R*0.6); ctx.fill(); }
-  if (hs === "bob"){ ctx.beginPath(); ctx.ellipse(hx, hy+R*0.05, R*1.15, R*1.05, 0, Math.PI*0.95, Math.PI*0.05); ctx.lineTo(hx+R*1.1,hy+R*0.55); ctx.lineTo(hx-R*1.1,hy+R*0.55); ctx.closePath(); ctx.fill(); }
+  const hasPhoto = !!m._face;
+  if (hs === "bob" && !hasPhoto){ ctx.beginPath(); ctx.ellipse(hx, hy+R*0.05, R*1.15, R*1.05, 0, Math.PI*0.95, Math.PI*0.05); ctx.lineTo(hx+R*1.1,hy+R*0.55); ctx.lineTo(hx-R*1.1,hy+R*0.55); ctx.closePath(); ctx.fill(); }
   if (hs === "ponytail"){ ctx.beginPath(); ctx.ellipse(hx+R*1.05, hy+R*0.15, R*0.3, R*0.75, -0.25, 0, 7); ctx.fill(); }
 
   // face
-  if (m._img && m._img.complete && m._img.naturalWidth){
-    ctx.save(); ctx.beginPath(); ctx.arc(hx,hy,R,0,7); ctx.clip();
-    ctx.drawImage(m._img, hx-R, hy-R, R*2, R*2); ctx.restore();
+  if (hasPhoto){
+    // big bobble-head: the real face, faded at the edges
+    ctx.fillStyle = m.skin;
+    ctx.beginPath(); ctx.arc(hx-R*0.92,hy+R*0.15,R*0.2,0,7); ctx.arc(hx+R*0.92,hy+R*0.15,R*0.2,0,7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(hx,hy+R*0.08,R*0.93,R*1.12,0,0,7); ctx.fill();
+    ctx.drawImage(m._face, hx-R*1.0, hy+R*0.08-R*1.25, R*2.0, R*2.5);
   } else {
     ctx.fillStyle = m.skin;
     ctx.beginPath(); ctx.arc(hx-R*fw,hy+R*0.1,R*0.18,0,7); ctx.arc(hx+R*fw,hy+R*0.1,R*0.18,0,7); ctx.fill(); // ears
@@ -579,7 +596,7 @@ const cat = (()=>{
       stat.textContent="Moves: "+moves+" · Pairs: "+found+"/"+total;
     }
   }
-  document.getElementById("memReset").onclick=build;
+  document.getElementById("memReset").onclick=build; window.memBuild=build;
   build();
 })();
 
